@@ -1,0 +1,12 @@
+{
+  "Tomato_Early_blight": {
+    "about": "Fungal disease. Brown spots with rings on older leaves.",
+    "do": "Remove affected leaves. Do not wet leaves while watering. Keep space between plants.",
+    "see_expert": "If it spreads to many plants, contact the local agriculture officer."
+  },
+  "Fresh_Apple": {
+    "about": "Fruit looks fresh.",
+    "do": "Store in a cool place.",
+    "see_expert": ""
+  }
+}
