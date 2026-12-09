@@ -12,3 +12,8 @@ README.txt
 venv/
 __pycache__/
 *.pyc
+data/raw/
+data/train/
+data/val/
+data/test/
+*.zip
