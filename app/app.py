@@ -6,11 +6,7 @@ import streamlit as st
 import tensorflow as tf
 from PIL import Image
 
-st.set_page_config(
-    page_title="Crop Health Analyser",
-    page_icon="🌿",
-    layout="centered",
-)
+st.set_page_config(page_title="Crop Health Analyser", page_icon="🌿", layout="centered")
 
 # ---------- Styling ----------
 st.markdown(
@@ -19,105 +15,120 @@ st.markdown(
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap');
 
 :root {
-  --leaf: #1f3d2b;
-  --leaf-soft: #2f5a40;
-  --lime: #8db63c;
-  --mist: #f1f5ec;
-  --paper: #ffffff;
-  --soil: #5a4632;
-  --ok: #2e7d4f;
-  --warn: #c98a0b;
-  --bad: #b3412e;
-  --line: #dbe4d0;
+  --bg: #0e2318;
+  --bg2: #17392a;
+  --text: #e8f3dc;
+  --muted: #9fbf9a;
+  --lime: #b8f05a;
+  --sun: #ffd66b;
+  --ok: #7be0a0;
+  --bad: #ff8a6b;
+  --warn: #ffd66b;
+  --glass: rgba(255,255,255,.06);
+  --edge: rgba(255,255,255,.14);
 }
 
 html, body, [class*="css"], .stApp { font-family: 'Source Sans 3', sans-serif; }
-.stApp { background: var(--mist); }
+.stApp {
+  color: var(--text);
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(184,240,90,.18), transparent 60%),
+    radial-gradient(700px 500px at -10% 30%, rgba(255,214,107,.10), transparent 60%),
+    var(--bg);
+}
 #MainMenu, footer, header { visibility: hidden; }
 .block-container { padding-top: 1.5rem; max-width: 760px; }
 
-h1, h2, h3, .display { font-family: 'Bricolage Grotesque', sans-serif; color: var(--leaf); }
+.stApp p, .stApp li, .stApp label,
+[data-testid="stMarkdownContainer"] p, [data-testid="stCaptionContainer"] { color: var(--text); }
+[data-testid="stCaptionContainer"] { color: var(--muted) !important; }
+
+h1, h2, h3, h4 { font-family: 'Bricolage Grotesque', sans-serif !important; color: var(--text) !important; }
+h3 { background: linear-gradient(90deg, var(--lime), var(--sun)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 
 /* Hero */
-.hero {
-  background: var(--leaf);
-  color: #fff;
-  border-radius: 22px;
-  padding: 2rem 1.8rem;
-  position: relative;
-  overflow: hidden;
-  margin-bottom: 1.2rem;
+.hero { text-align: center; padding: 1.4rem 0 .6rem 0; }
+.leaf {
+  font-size: 3rem; display: inline-block;
+  filter: drop-shadow(0 6px 18px rgba(184,240,90,.45));
+  animation: sway 4s ease-in-out infinite; transform-origin: 50% 90%;
 }
-.hero::after {
-  content: "";
-  position: absolute; right: -50px; top: -50px;
-  width: 220px; height: 220px; border-radius: 50%;
-  background: var(--lime); opacity: .18;
-}
+@keyframes sway { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .leaf { animation: none; } }
 .hero h1 {
-  color: #fff; font-weight: 800; font-size: 2.3rem;
-  line-height: 1.1; margin: 0 0 .5rem 0; padding: 0;
+  font-weight: 800; font-size: 2.8rem; line-height: 1.05; margin: .2rem 0 .5rem 0; padding: 0;
+  background: linear-gradient(90deg, var(--lime) 10%, var(--sun) 90%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
-.hero p { color: #d5e4c8; font-size: 1.05rem; margin: 0; max-width: 34ch; }
-.hero .chips { margin-top: 1rem; }
-.chip {
-  display: inline-block; background: rgba(255,255,255,.12);
-  color: #eaf3df; border-radius: 999px; padding: .25rem .8rem;
-  font-size: .85rem; margin-right: .4rem;
-}
+.hero p { color: var(--muted); font-size: 1.1rem; margin: 0 auto; max-width: 34ch; }
 
-/* Input area */
-.stTabs [data-baseweb="tab-list"] { gap: 6px; }
+.steps { display: flex; gap: .6rem; margin: 1.1rem 0 1.3rem 0; }
+.step {
+  flex: 1; background: var(--glass); border: 1px solid var(--edge);
+  border-radius: 16px; padding: .7rem .5rem; text-align: center; color: var(--text); font-size: .95rem;
+}
+.step b { display: block; font-family: 'Bricolage Grotesque', sans-serif; color: var(--lime); font-size: 1.05rem; }
+
+/* Inputs */
+.stTabs [data-baseweb="tab-list"] { gap: 8px; }
 .stTabs [data-baseweb="tab"] {
-  background: var(--paper); border-radius: 999px; padding: .4rem 1.1rem;
-  border: 1px solid var(--line); height: auto;
+  background: var(--glass); border-radius: 999px; padding: .4rem 1.2rem;
+  border: 1px solid var(--edge); height: auto; color: var(--muted);
 }
-.stTabs [aria-selected="true"] { background: var(--leaf); color: #fff !important; border-color: var(--leaf); }
+.stTabs [aria-selected="true"] { background: var(--lime); color: #0e2318 !important; border-color: var(--lime); font-weight: 600; }
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display: none; }
-[data-testid="stFileUploader"] section, [data-testid="stCameraInput"] {
-  border-radius: 16px;
+[data-testid="stFileUploader"] section { background: var(--glass); border: 2px dashed var(--lime); border-radius: 18px; }
+[data-testid="stFileUploader"] section * { color: var(--text) !important; }
+[data-testid="stFileUploader"] button, [data-testid="stCameraInput"] button {
+  background: var(--lime); color: #0e2318 !important; border: 0; border-radius: 999px; font-weight: 600;
 }
-[data-testid="stFileUploader"] section { background: var(--paper); border: 2px dashed var(--lime); }
-.stButton > button, [data-testid="stCameraInputWebcamStyledBox"] + div button {
-  border-radius: 999px;
-}
+[data-testid="stCameraInput"] { border-radius: 18px; overflow: hidden; }
+[data-testid="stExpander"] { background: var(--glass); border: 1px solid var(--edge); border-radius: 16px; }
+[data-testid="stExpander"] summary, [data-testid="stExpander"] summary * { color: var(--sun) !important; }
+[data-testid="stAlert"] { background: var(--glass); border: 1px solid var(--edge); border-radius: 16px; }
 
-/* Result cards */
+/* Result */
 .card {
-  background: var(--paper); border: 1px solid var(--line);
-  border-radius: 18px; padding: 1.2rem 1.3rem; margin-bottom: .9rem;
+  background: var(--glass); border: 1px solid var(--edge);
+  border-radius: 20px; padding: 1.2rem 1.3rem; margin-bottom: .9rem;
+  backdrop-filter: blur(6px);
 }
-.status { border-left: 8px solid var(--ok); }
-.status.bad { border-left-color: var(--bad); }
-.status.warn { border-left-color: var(--warn); }
-.status .crop { color: var(--soil); font-size: .95rem; margin: 0; }
-.status .name {
+.status { display: flex; align-items: center; gap: 1.1rem; box-shadow: 0 0 40px -12px var(--ok); }
+.status.bad { box-shadow: 0 0 40px -12px var(--bad); }
+.status.warn { box-shadow: 0 0 40px -12px var(--warn); }
+.ring { position: relative; width: 96px; height: 96px; flex: 0 0 96px; }
+.ring svg { transform: rotate(-90deg); }
+.ring .pct {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 1.25rem; color: var(--text); line-height: 1;
+}
+.ring .pct small { font-family: 'Source Sans 3', sans-serif; font-weight: 400; font-size: .7rem; color: var(--muted); margin-top: 2px; }
+.crop { color: var(--sun); font-size: .95rem; margin: 0; }
+.name {
   font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800;
-  font-size: 1.7rem; color: var(--leaf); line-height: 1.15; margin: .1rem 0 .6rem 0;
+  font-size: 1.6rem; color: #fff; line-height: 1.15; margin: .1rem 0 .55rem 0;
 }
 .badge {
-  display: inline-block; padding: .2rem .75rem; border-radius: 999px;
-  font-weight: 600; font-size: .85rem; color: #fff; background: var(--ok);
+  display: inline-block; padding: .2rem .8rem; border-radius: 999px;
+  font-weight: 600; font-size: .85rem; color: #0e2318; background: var(--ok);
 }
 .badge.bad { background: var(--bad); }
 .badge.warn { background: var(--warn); }
 
-.meter { background: #e7eddc; border-radius: 999px; height: 10px; overflow: hidden; margin-top: .8rem; }
-.meter > span { display: block; height: 100%; background: var(--lime); border-radius: 999px; }
-.meter-label { display: flex; justify-content: space-between; font-size: .85rem; color: var(--soil); margin-top: .35rem; }
+.advice h4 { margin: 0 0 .35rem 0; font-size: 1.1rem; background: none; }
+.advice p { margin: 0; color: var(--text); line-height: 1.6; }
+.advice.about h4 { color: var(--lime) !important; }
+.advice.todo { border-left: 5px solid var(--lime); }
+.advice.todo h4 { color: var(--lime) !important; }
+.advice.expert { border-left: 5px solid var(--sun); background: rgba(255,214,107,.09); }
+.advice.expert h4 { color: var(--sun) !important; }
 
-.advice h4 { font-family: 'Bricolage Grotesque', sans-serif; color: var(--leaf); margin: 0 0 .3rem 0; font-size: 1.05rem; }
-.advice p { margin: 0; color: #2b2b2b; line-height: 1.55; }
-.advice.expert { background: #fff6e5; border-color: #f0d9a4; }
-.advice.todo { border-top: 4px solid var(--lime); }
-
-.alt { display: flex; align-items: center; gap: .6rem; margin: .35rem 0; font-size: .92rem; }
-.alt .n { flex: 0 0 48%; color: #333; }
-.alt .b { flex: 1; background: #e7eddc; border-radius: 999px; height: 8px; overflow: hidden; }
-.alt .b > span { display: block; height: 100%; background: var(--leaf-soft); }
-.alt .p { width: 3.2rem; text-align: right; color: var(--soil); }
-
-.tips li { margin-bottom: .25rem; }
+.alt { display: flex; align-items: center; gap: .6rem; margin: .4rem 0; font-size: .92rem; }
+.alt .n { flex: 0 0 48%; color: var(--text); }
+.alt .b { flex: 1; background: rgba(255,255,255,.1); border-radius: 999px; height: 8px; overflow: hidden; }
+.alt .b > span { display: block; height: 100%; background: linear-gradient(90deg, var(--lime), var(--sun)); }
+.alt .p { width: 3.2rem; text-align: right; color: var(--muted); }
+.tips li { margin-bottom: .25rem; color: var(--text); }
 </style>
 """,
     unsafe_allow_html=True,
@@ -142,25 +153,42 @@ model = load_model()
 labels, advice = load_labels_and_advice()
 
 
-def pretty(label: str):
-    """'Tomato___Early_blight' -> ('Tomato', 'Early blight')"""
+def pretty(label):
     parts = label.split("___")
     crop = parts[0].replace("_", " ")
     cond = parts[1].replace("_", " ") if len(parts) > 1 else ""
     return crop, cond
 
 
-def esc(text: str) -> str:
+def esc(text):
     return html.escape(str(text))
+
+
+def ring(pct, color):
+    r = 42
+    circ = 2 * 3.14159 * r
+    dash = circ * pct / 100
+    return (
+        f'<div class="ring"><svg width="96" height="96" viewBox="0 0 96 96">'
+        f'<circle cx="48" cy="48" r="{r}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9"/>'
+        f'<circle cx="48" cy="48" r="{r}" fill="none" stroke="{color}" stroke-width="9" '
+        f'stroke-linecap="round" stroke-dasharray="{dash:.1f} {circ:.1f}"/></svg>'
+        f'<div class="pct">{pct:.0f}%<small>sure</small></div></div>'
+    )
 
 
 # ---------- Header ----------
 st.markdown(
     """
 <div class="hero">
+  <div class="leaf">🌿</div>
   <h1>Crop Health Analyser</h1>
-  <p>Snap one leaf. Find out what's wrong and what to do next.</p>
-  <div class="chips"><span class="chip">🍅 Tomato</span><span class="chip">🥔 Potato</span></div>
+  <p>Snap one tomato or potato leaf and know what to do next.</p>
+</div>
+<div class="steps">
+  <div class="step"><b>1. Snap</b>Photo of a leaf</div>
+  <div class="step"><b>2. Scan</b>AI checks it</div>
+  <div class="step"><b>3. Act</b>Get clear advice</div>
 </div>
 """,
     unsafe_allow_html=True,
@@ -184,9 +212,7 @@ tab_cam, tab_up = st.tabs(["📷 Take a photo", "🖼️ Upload a photo"])
 with tab_cam:
     cam_file = st.camera_input("Take a photo of a tomato or potato leaf", label_visibility="collapsed")
 with tab_up:
-    up_file = st.file_uploader(
-        "Upload a photo", type=["jpg", "jpeg", "png"], label_visibility="collapsed"
-    )
+    up_file = st.file_uploader("Upload a photo", type=["jpg", "jpeg", "png"], label_visibility="collapsed")
 
 file = cam_file or up_file
 
@@ -201,9 +227,10 @@ else:
 
     i = int(np.argmax(probs))
     conf = float(probs[i])
+    pct = conf * 100
 
     st.markdown("### Result")
-    col_img, col_res = st.columns([1, 1.4], gap="medium")
+    col_img, col_res = st.columns([1, 1.5], gap="medium")
 
     with col_img:
         st.image(img, use_container_width=True, caption="Your leaf")
@@ -211,13 +238,16 @@ else:
     with col_res:
         if conf < 0.60:
             st.markdown(
-                """
+                f"""
 <div class="card status warn">
-  <p class="crop">Result unclear</p>
-  <div class="name">Not sure yet</div>
-  <span class="badge warn">Retake photo</span>
-  <p style="margin-top:.8rem;color:#333;">Take the photo in good light, close to one leaf, and keep it in focus.</p>
+  {ring(pct, "#ffd66b")}
+  <div>
+    <p class="crop">Result unclear</p>
+    <div class="name">Not sure yet</div>
+    <span class="badge warn">Retake photo</span>
+  </div>
 </div>
+<div class="card advice"><p>Take the photo in good light, close to one leaf, and keep it in focus.</p></div>
 """,
                 unsafe_allow_html=True,
             )
@@ -226,15 +256,16 @@ else:
             healthy = "healthy" in labels[i].lower()
             cls = "" if healthy else "bad"
             badge = "Healthy" if healthy else "Disease detected"
-            pct = round(conf * 100, 1)
+            color = "#7be0a0" if healthy else "#ff8a6b"
             st.markdown(
                 f"""
 <div class="card status {cls}">
-  <p class="crop">{esc(crop)}</p>
-  <div class="name">{esc(cond)}</div>
-  <span class="badge {cls}">{badge}</span>
-  <div class="meter"><span style="width:{pct}%"></span></div>
-  <div class="meter-label"><span>Confidence</span><span><b>{pct}%</b></span></div>
+  {ring(pct, color)}
+  <div>
+    <p class="crop">{esc(crop)}</p>
+    <div class="name">{esc(cond)}</div>
+    <span class="badge {cls}">{badge}</span>
+  </div>
 </div>
 """,
                 unsafe_allow_html=True,
@@ -244,7 +275,7 @@ else:
         a = advice.get(labels[i], {})
         if a.get("about"):
             st.markdown(
-                f'<div class="card advice"><h4>About this</h4><p>{esc(a["about"])}</p></div>',
+                f'<div class="card advice about"><h4>About this</h4><p>{esc(a["about"])}</p></div>',
                 unsafe_allow_html=True,
             )
         if a.get("do"):
@@ -258,11 +289,9 @@ else:
                 unsafe_allow_html=True,
             )
 
-    # Other possibilities
     with st.expander("Other possibilities"):
-        top = np.argsort(probs)[::-1][:3]
         rows = ""
-        for k in top:
+        for k in np.argsort(probs)[::-1][:3]:
             c, d = pretty(labels[int(k)])
             p = float(probs[int(k)]) * 100
             rows += (
