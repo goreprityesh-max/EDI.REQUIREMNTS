@@ -6,7 +6,7 @@ import streamlit as st
 import tensorflow as tf
 from PIL import Image
 
-st.set_page_config(page_title="Crop Health Analyser", page_icon="🌿", layout="centered")
+st.set_page_config(page_title="Food and Crop Health Analyser", page_icon="🌿", layout="centered")
 
 # ---------- Styling ----------
 st.markdown(
@@ -56,7 +56,7 @@ h3 { background: linear-gradient(90deg, var(--lime), var(--sun)); -webkit-backgr
 @keyframes sway { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
 @media (prefers-reduced-motion: reduce) { .leaf { animation: none; } }
 .hero h1 {
-  font-weight: 800; font-size: 2.8rem; line-height: 1.05; margin: .2rem 0 .5rem 0; padding: 0;
+  font-weight: 800; font-size: 2.4rem; line-height: 1.1; margin: .2rem 0 .5rem 0; padding: 0;
   background: linear-gradient(90deg, var(--lime) 10%, var(--sun) 90%);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
@@ -129,6 +129,79 @@ h3 { background: linear-gradient(90deg, var(--lime), var(--sun)); -webkit-backgr
 .alt .b > span { display: block; height: 100%; background: linear-gradient(90deg, var(--lime), var(--sun)); }
 .alt .p { width: 3.2rem; text-align: right; color: var(--muted); }
 .tips li { margin-bottom: .25rem; color: var(--text); }
+
+/* Supported list */
+.supported {
+  background: var(--glass); border: 1px solid var(--edge); border-radius: 20px;
+  padding: .9rem 1rem; margin: 1rem 0 .2rem 0;
+}
+.sup-row { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; padding: .35rem 0; }
+.sup-row + .sup-row { border-top: 1px dashed var(--edge); }
+.sup-title {
+  flex: 0 0 5.2rem; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700;
+  font-size: 1rem; text-align: left;
+}
+.sup-row.crops .sup-title { color: var(--lime); }
+.sup-row.fruits .sup-title { color: var(--sun); }
+.sup-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.sup-chip {
+  display: inline-flex; align-items: center; gap: .35rem;
+  padding: .28rem .8rem; border-radius: 999px; font-size: .92rem; color: var(--text);
+  background: rgba(255,255,255,.06); border: 1px solid var(--edge);
+}
+.crops .sup-chip { border-color: rgba(184,240,90,.55); background: rgba(184,240,90,.10); }
+.fruits .sup-chip { border-color: rgba(255,214,107,.55); background: rgba(255,214,107,.10); }
+
+/* 3D buttons */
+[data-testid="stFileUploader"] button,
+[data-testid="stCameraInput"] button,
+.stButton > button,
+.stTabs [data-baseweb="tab"] {
+  position: relative;
+  transition: transform .09s ease, box-shadow .09s ease, filter .15s ease;
+  transform: translateY(0);
+}
+[data-testid="stFileUploader"] button,
+[data-testid="stCameraInput"] button,
+.stButton > button,
+.stTabs [aria-selected="true"] {
+  background: linear-gradient(180deg, #d9ff85 0%, #b8f05a 55%, #9dd23f 100%) !important;
+  color: #0e2318 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  font-weight: 700;
+  box-shadow:
+    0 6px 0 #5f8a1c,
+    0 12px 18px rgba(0,0,0,.40),
+    inset 0 2px 0 rgba(255,255,255,.65),
+    inset 0 -2px 0 rgba(0,0,0,.08);
+}
+.stTabs [data-baseweb="tab"] { margin-bottom: 8px; }
+.stTabs [data-baseweb="tab"]:not([aria-selected="true"]) {
+  background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.05));
+  box-shadow:
+    0 5px 0 rgba(0,0,0,.45),
+    0 10px 14px rgba(0,0,0,.30),
+    inset 0 1px 0 rgba(255,255,255,.25);
+}
+[data-testid="stFileUploader"] button:hover,
+[data-testid="stCameraInput"] button:hover,
+.stButton > button:hover,
+.stTabs [data-baseweb="tab"]:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+[data-testid="stFileUploader"] button:active,
+[data-testid="stCameraInput"] button:active,
+.stButton > button:active,
+.stTabs [data-baseweb="tab"]:active {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 #5f8a1c, 0 3px 6px rgba(0,0,0,.35), inset 0 2px 4px rgba(0,0,0,.18) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-testid="stFileUploader"] button, [data-testid="stCameraInput"] button,
+  .stButton > button, .stTabs [data-baseweb="tab"] { transition: none; }
+}
 </style>
 """,
     unsafe_allow_html=True,
@@ -182,11 +255,25 @@ st.markdown(
     """
 <div class="hero">
   <div class="leaf">🌿</div>
-  <h1>Crop Health Analyser</h1>
-  <p>Snap one tomato or potato leaf and know what to do next.</p>
+  <h1>Food and Crop Health Analyser</h1>
+  <p>Snap a leaf or fruit and know what to do next.</p>
+</div>
+<div class="supported">
+  <div class="sup-row crops">
+    <div class="sup-title">🌱 Crops</div>
+    <div class="sup-chips">
+      <span class="sup-chip">🥔 Potato</span><span class="sup-chip">🍅 Tomato</span><span class="sup-chip">🥭 Mango</span>
+    </div>
+  </div>
+  <div class="sup-row fruits">
+    <div class="sup-title">🧺 Fruits</div>
+    <div class="sup-chips">
+      <span class="sup-chip">🍎 Apple</span><span class="sup-chip">🍌 Banana</span><span class="sup-chip">🍊 Orange</span><span class="sup-chip">🍅 Tomato</span>
+    </div>
+  </div>
 </div>
 <div class="steps">
-  <div class="step"><b>1. Snap</b>Photo of a leaf</div>
+  <div class="step"><b>1. Snap</b>Photo of a leaf or fruit</div>
   <div class="step"><b>2. Scan</b>AI checks it</div>
   <div class="step"><b>3. Act</b>Get clear advice</div>
 </div>
@@ -199,8 +286,8 @@ with st.expander("Tips for a good photo"):
         """
 <ul class="tips">
 <li>Use daylight and avoid harsh shadows.</li>
-<li>Fill the frame with a single leaf.</li>
-<li>Keep the leaf flat and the photo in focus.</li>
+<li>Fill the frame with a single leaf or fruit.</li>
+<li>Keep it steady, flat if it's a leaf, and in focus.</li>
 <li>Include the spots or damage you're worried about.</li>
 </ul>
 """,
@@ -210,7 +297,7 @@ with st.expander("Tips for a good photo"):
 # ---------- Input ----------
 tab_cam, tab_up = st.tabs(["📷 Take a photo", "🖼️ Upload a photo"])
 with tab_cam:
-    cam_file = st.camera_input("Take a photo of a tomato or potato leaf", label_visibility="collapsed")
+    cam_file = st.camera_input("Take a photo of a leaf or fruit", label_visibility="collapsed")
 with tab_up:
     up_file = st.file_uploader("Upload a photo", type=["jpg", "jpeg", "png"], label_visibility="collapsed")
 
@@ -218,11 +305,11 @@ file = cam_file or up_file
 
 # ---------- Analysis ----------
 if file is None:
-    st.info("Take or upload a photo of a tomato or potato leaf to begin.")
+    st.info("Take or upload a photo of a supported crop leaf or fruit to begin.")
 else:
     img = Image.open(file).convert("RGB").resize((224, 224))
 
-    with st.spinner("Analysing leaf..."):
+    with st.spinner("Analysing photo..."):
         probs = model.predict(np.expand_dims(np.array(img), 0), verbose=0)[0]
 
     i = int(np.argmax(probs))
@@ -233,7 +320,7 @@ else:
     col_img, col_res = st.columns([1, 1.5], gap="medium")
 
     with col_img:
-        st.image(img, use_container_width=True, caption="Your leaf")
+        st.image(img, use_container_width=True, caption="Your photo")
 
     with col_res:
         if conf < 0.60:
@@ -247,7 +334,7 @@ else:
     <span class="badge warn">Retake photo</span>
   </div>
 </div>
-<div class="card advice"><p>Take the photo in good light, close to one leaf, and keep it in focus.</p></div>
+<div class="card advice"><p>Take the photo in good light, close to one leaf or fruit, and keep it in focus.</p></div>
 """,
                 unsafe_allow_html=True,
             )
